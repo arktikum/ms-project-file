@@ -1,5 +1,5 @@
 import { existsSync } from 'node:fs'
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { basename, join } from 'node:path'
 
 import type { MsProject } from '../src/index.ts'
@@ -19,7 +19,10 @@ export async function parseSample(path: string): Promise<MsProject> {
       throw new Error(`Can't download ${path}: ${response.status}`)
     }
     await mkdir(SAMPLES_DIR, { recursive: true })
-    await writeFile(file, await response.bytes())
+    // Test files run in parallel, so another one must not see a sample that isn't fully written yet.
+    const temporaryFile = `${file}.${process.pid}`
+    await writeFile(temporaryFile, await response.bytes())
+    await rename(temporaryFile, file)
   }
   return parseProject(await readFile(file))
 }
