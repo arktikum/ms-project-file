@@ -1,0 +1,91 @@
+/** Local date and time without a time zone, as Microsoft Project stores it: `2027-01-11T08:00:00`. */
+export type LocalDateTime = string
+
+export interface MsProject {
+  title?: string
+  start?: LocalDateTime
+  /** Length of a working day. Turns durations and lags into days. */
+  minutesPerDay: number
+  /** In the same order as in Microsoft Project. */
+  tasks: MsProjectTask[]
+  dependencies: MsProjectDependency[]
+  resources: MsProjectResource[]
+}
+
+export interface MsProjectTask {
+  /** Stays the same when tasks are moved. Dependencies and parents refer to it. */
+  uid: number
+  /** Row number in Microsoft Project. Blank rows leave gaps. */
+  id: number
+  parentUid: number | null
+  name: string
+  type: MsProjectTaskType
+  /** Inactive tasks stay in the plan, but don't affect it. */
+  isActive: boolean
+  /** Manually scheduled tasks can have no dates and duration. */
+  start?: LocalDateTime
+  finish?: LocalDateTime
+  /** Working time. */
+  durationMinutes?: number
+  /** What the user has entered instead of a date or duration, like `TBD`. The value itself is a placeholder then. */
+  startText?: string
+  finishText?: string
+  durationText?: string
+  deadline?: LocalDateTime
+  constraint: MsProjectConstraint
+  percentComplete: number
+  /** Total work of all resources. */
+  workMinutes: number
+  /** From 0 to 1000, where 500 is the default. */
+  priority: number
+  /** Only a custom code. By default, Microsoft Project shows the position in the hierarchy, like `1.2`. */
+  wbs?: string
+  assignments: MsProjectAssignment[]
+}
+
+export type MsProjectTaskType = 'task' | 'summary' | 'milestone'
+
+export interface MsProjectConstraint {
+  type: MsProjectConstraintType
+  /** `ASAP` and `ALAP` have no date. */
+  date?: LocalDateTime
+}
+
+/**
+ * As soon as possible, as late as possible, must start on, must finish on, start no earlier than, start no later than,
+ * finish no earlier than, finish no later than.
+ */
+export type MsProjectConstraintType = 'ASAP' | 'ALAP' | 'MSO' | 'MFO' | 'SNET' | 'SNLT' | 'FNET' | 'FNLT'
+
+export interface MsProjectAssignment {
+  resourceUid: number
+  /** Share of the resource's working time: 50 is half of the day. */
+  percent: number
+  workMinutes: number
+}
+
+export interface MsProjectDependency {
+  predecessorUid: number
+  successorUid: number
+  type: MsProjectDependencyType
+  lag: MsProjectLag
+}
+
+/** The first letter is for the predecessor, the second one is for the successor: `FS` is finish-to-start. */
+export type MsProjectDependencyType = 'FF' | 'FS' | 'SF' | 'SS'
+
+export interface MsProjectLag {
+  /** Negative for a lead. */
+  value: number
+  /** `percent` is a share of the predecessor's duration. */
+  unit: 'minutes' | 'percent'
+  /** Counts all the time, and not only the working time. */
+  elapsed: boolean
+}
+
+export interface MsProjectResource {
+  uid: number
+  name: string
+  /** People and equipment do work. Materials and costs don't. */
+  isWork: boolean
+}

@@ -1,0 +1,57 @@
+{
+  "name": "@arktikum/ms-project-file",
+  "version": "0.0.1",
+  "description": "Parser for Microsoft Project files (.mpp) in TypeScript. No dependencies, works in the browser and Node.",
+  "keywords": [
+    "mpp",
+    "mpp-parser",
+    "ms-project",
+    "microsoft-project",
+    "parser",
+    "gantt",
+    "project-management",
+    "typescript"
+  ],
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/arktikum/ms-project-file.git"
+  },
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "check": "tsc",
+    "test": "vitest run",
+    "lint": "eslint . --fix",
+    "lint:check": "eslint .",
+    "format": "prettier --write ."
+  },
+  "engines": {
+    "node": ">=24.0.0",
+    "pnpm": ">=10.0.0"
+  },
+  "packageManager": "pnpm@10.14.0",
+  "devDependencies": {
+    "@eslint/js": "9.31.0",
+    "@types/node": "24.5.0",
+    "eslint": "9.31.0",
+    "eslint-plugin-perfectionist": "4.15.0",
+    "prettier": "3.6.2",
+    "typescript": "5.8.3",
+    "typescript-eslint": "8.38.0",
+    "vitest": "3.2.4"
+  }
+}
