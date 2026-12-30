@@ -1,4 +1,4 @@
-import type { LocalDateTime } from '../types/project.ts'
+import type { LocalDateTime } from '../../types/project.ts'
 import type { FieldLocation } from './fieldMap.ts'
 import type { StoredRecord } from './records.ts'
 

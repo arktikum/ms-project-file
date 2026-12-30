@@ -2,7 +2,7 @@
 
 <h1>MS Project Parser</h1>
 
-**Zero-dependency parser for Microsoft Project files (`.mpp`) in TypeScript.**<br>
+**Zero-dependency parser for Microsoft Project files (`.mpp` and `.xml`) in TypeScript.**<br>
 Works in the browser and Node.
 
 [![npm](https://img.shields.io/npm/v/%40arktikum%2Fms-project-file?style=flat-square&color=6366f1)](https://www.npmjs.com/package/@arktikum/ms-project-file)
@@ -20,8 +20,10 @@ import { parseProject } from '@arktikum/ms-project-file'
 const { tasks, dependencies, resources } = parseProject(new Uint8Array(await file.arrayBuffer()))
 ```
 
-It reads tasks, dependencies, resources and assignments from files saved by Microsoft Project 2010 and later. The result is
-plain JSON, described in [`MsProject`](src/types/project.ts).
+It reads tasks, dependencies, resources and assignments from `.mpp` files saved by Microsoft Project 2010 and later, and from
+`.xml` files exported from Microsoft Project 2002 and later. The result is plain JSON, described in [`MsProject`](src/types/project.ts).
+
+`parseProject` detects the format. When you know it, you can call `parseMpp(bytes)` or `parseProjectXml(text)` instead.
 
 - Dates are local and have no time zone: `2027-01-11T08:00:00`.
 - Durations are in working minutes. Divide them by `minutesPerDay` to get days.

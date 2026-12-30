@@ -1,6 +1,7 @@
-import type { MsProjectResource } from '../types/project.ts'
+import type { MsProjectResource } from '../../types/project.ts'
 import type { Table } from './table.ts'
 
+import { UNNAMED_RESOURCE_UID } from '../codes.ts'
 import { readTable, readTexts } from './table.ts'
 
 const FIELD = {
@@ -11,8 +12,6 @@ const FIELD = {
 } as const
 
 const ENTRY_SIZE = 37
-/** A resource that Microsoft Project adds to every file. */
-const UNNAMED_RESOURCE_UID = 0
 
 export function readResources(table: Table): MsProjectResource[] {
   const getText = readTexts(table)

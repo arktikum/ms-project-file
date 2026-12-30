@@ -1,4 +1,6 @@
+export { parseMpp } from './reader/mpp/parseMpp.ts'
 export { parseProject } from './reader/parseProject.ts'
+export { parseProjectXml } from './reader/xml/parseProjectXml.ts'
 
 export type {
   LocalDateTime,

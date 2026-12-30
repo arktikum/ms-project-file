@@ -1,11 +1,7 @@
-import type {
-  MsProjectAssignment,
-  MsProjectConstraintType,
-  MsProjectTask,
-  MsProjectTaskType,
-} from '../types/project.ts'
+import type { MsProjectAssignment, MsProjectTask, MsProjectTaskType } from '../../types/project.ts'
 import type { Table, TableRecord } from './table.ts'
 
+import { CONSTRAINT_TYPES, PROJECT_SUMMARY_UID } from '../codes.ts'
 import { readTable, readTexts } from './table.ts'
 import { WORK_UNITS_PER_MINUTE } from './values.ts'
 
@@ -45,20 +41,7 @@ const VERSION_FIELDS = [
   { manual: 1250, active: 1173 },
 ]
 
-/** In the order of `PjConstraint` of Microsoft Project VBA. */
-const CONSTRAINT_TYPES: readonly MsProjectConstraintType[] = [
-  'ASAP',
-  'ALAP',
-  'MSO',
-  'MFO',
-  'SNET',
-  'SNLT',
-  'FNET',
-  'FNLT',
-]
-
 const ENTRY_SIZE = 47
-const PROJECT_SUMMARY_UID = 0
 const NO_DURATION = -1
 const TENTHS_PER_MINUTE = 10
 

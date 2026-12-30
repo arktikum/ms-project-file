@@ -1,4 +1,4 @@
-import type { MsProjectAssignment } from '../types/project.ts'
+import type { MsProjectAssignment } from '../../types/project.ts'
 import type { Table } from './table.ts'
 
 import { readTable } from './table.ts'

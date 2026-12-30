@@ -1,4 +1,4 @@
-import type { LocalDateTime } from '../types/project.ts'
+import type { LocalDateTime } from '../../types/project.ts'
 
 /** Work is stored in thousandths of a minute. */
 export const WORK_UNITS_PER_MINUTE = 1000
