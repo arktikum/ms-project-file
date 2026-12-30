@@ -1,6 +1,6 @@
 {
   "name": "@arktikum/ms-project-file",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Parser for Microsoft Project files (.mpp and .xml) in TypeScript. No dependencies, works in the browser and Node.",
   "keywords": [
     "mpp",
