@@ -16,6 +16,10 @@ describe('parseProject with XML', () => {
       'generated/task-textvalues/task-textvalues-project2019-mspdi.xml',
       'generated/task-textvalues/task-textvalues-project2019-mpp14.mpp',
     ],
+    ...[2010, 2013, 2016, 2019].map((version) => [
+      `generated/task-baselines/task-baselines-project${version}-mspdi.xml`,
+      `generated/task-baselines/task-baselines-project${version}-mpp14.mpp`,
+    ]),
   ])('reads the same from %s as from the .mpp file', async (xmlPath, mppPath) => {
     const xml = await parseSample(xmlPath)
     const mpp = await parseSample(mppPath)

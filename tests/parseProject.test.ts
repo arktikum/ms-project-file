@@ -102,6 +102,25 @@ describe('parseProject', () => {
     )
   })
 
+  it('reads the dates of a baseline', async () => {
+    const { tasks } = await parseSample('mpp14baseline.mpp')
+
+    deepEqual(tasks[1]?.baselines, [{ number: 0, start: '2006-08-24T08:00:00', finish: '2006-08-28T17:00:00' }])
+  })
+
+  it('reads additional baselines', async () => {
+    const { tasks } = await parseSample('mpp14baselines.mpp')
+
+    // The main one has no dates. In the others, the day is the number of the baseline.
+    deepEqual(
+      tasks[0]?.baselines.map(({ number, start, finish }) => [number, start?.slice(0, 10), finish?.slice(0, 10)]),
+      Array.from({ length: 10 }, (_, index) => {
+        const day = String(index + 1).padStart(2, '0')
+        return [index + 1, `2001-01-${day}`, `2000-01-${day}`]
+      })
+    )
+  })
+
   it('reads texts that are entered instead of dates and durations', async () => {
     const { tasks } = await parseSample('generated/task-textvalues/task-textvalues-project2019-mpp14.mpp')
 

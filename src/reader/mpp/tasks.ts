@@ -1,8 +1,8 @@
-import type { MsProjectAssignment, MsProjectTask, MsProjectTaskType } from '../../types/project.ts'
-import type { Table, TableRecord } from './table.ts'
+import type { MsProjectAssignment, MsProjectBaseline, MsProjectTask, MsProjectTaskType } from '../../types/project.ts'
+import type { SeparateValues, Table, TableRecord } from './table.ts'
 
 import { CONSTRAINT_TYPES, PROJECT_SUMMARY_UID } from '../codes.ts'
-import { readTable, readTexts } from './table.ts'
+import { readSeparateValues, readTable } from './table.ts'
 import { WORK_UNITS_PER_MINUTE } from './values.ts'
 
 /** The same numbers as in `PjField` of Microsoft Project VBA, without the prefix `0x0B40`. */
@@ -41,6 +41,9 @@ const VERSION_FIELDS = [
   { manual: 1250, active: 1173 },
 ]
 
+/** Start dates of `Baseline` and of the ones from `Baseline 1` to `Baseline 10`. The finish is always the next field. */
+const BASELINE_START_FIELDS = [43, 482, 493, 504, 515, 526, 544, 555, 566, 577, 588]
+
 const ENTRY_SIZE = 47
 const NO_DURATION = -1
 const TENTHS_PER_MINUTE = 10
@@ -49,7 +52,8 @@ export function readTasks(
   table: Table,
   assignmentsByTask: ReadonlyMap<number, MsProjectAssignment[]>
 ): MsProjectTask[] {
-  const getText = readTexts(table)
+  const values = readSeparateValues(table)
+  const { getText } = values
   const versionFields = VERSION_FIELDS.find(({ manual }) => table.fields.has(manual))
   if (!versionFields) {
     throw new Error('Unknown version of Microsoft Project')
@@ -75,6 +79,7 @@ export function readTasks(
           type: CONSTRAINT_TYPES[record.getUint16(FIELD.constraintType)] ?? 'ASAP',
           date: record.getDateTime(FIELD.constraintDate),
         },
+        baselines: getBaselines(values, uid),
         percentComplete: record.getUint16(FIELD.percentComplete),
         workMinutes: record.getFloat64(FIELD.work) / WORK_UNITS_PER_MINUTE,
         priority: record.getUint16(FIELD.priority),
@@ -97,6 +102,14 @@ function getSchedule(
     finish: record.getDateTime(isManual ? FIELD.manualFinish : FIELD.finish),
     durationMinutes: duration === NO_DURATION ? undefined : duration / TENTHS_PER_MINUTE,
   }
+}
+
+function getBaselines({ getDateTime }: SeparateValues, uid: number): MsProjectBaseline[] {
+  return BASELINE_START_FIELDS.map((field, number) => ({
+    number,
+    start: getDateTime(uid, field),
+    finish: getDateTime(uid, field + 1),
+  })).filter(({ start, finish }) => start !== undefined || finish !== undefined)
 }
 
 function getType(record: TableRecord): MsProjectTaskType {

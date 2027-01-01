@@ -6,6 +6,7 @@ export type {
   LocalDateTime,
   MsProject,
   MsProjectAssignment,
+  MsProjectBaseline,
   MsProjectConstraint,
   MsProjectConstraintType,
   MsProjectDependency,

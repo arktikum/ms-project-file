@@ -25,8 +25,13 @@ export function readTable({ getStream, fields }: Table, entrySize: number): Tabl
   })
 }
 
-/** Texts are stored separately from records. Returns a function that finds the text of a record by its uid. */
-export function readTexts({ getStream }: Table): (uid: number, field: number) => string | undefined {
+export interface SeparateValues {
+  getText: (uid: number, field: number) => string | undefined
+  getDateTime: (uid: number, field: number) => LocalDateTime | undefined
+}
+
+/** Texts and dates of baselines are stored separately from records. They are found by the uid of the record. */
+export function readSeparateValues({ getStream }: Table): SeparateValues {
   const metaView = toDataView(getStream('VarMeta'))
   const data = getStream('Var2Data')
   const dataView = toDataView(data)
@@ -38,13 +43,24 @@ export function readTexts({ getStream }: Table): (uid: number, field: number) =>
     offsets.set(`${uid}/${field}`, metaView.getUint32(entry + 4, true))
   }
 
-  return (uid, field) => {
+  const getBytes = (uid: number, field: number): Uint8Array | undefined => {
     const offset = offsets.get(`${uid}/${field}`)
     if (offset === undefined) {
       return undefined
     }
     const start = offset + 4
-    return readText(data.subarray(start, start + dataView.getUint32(offset, true))) || undefined
+    return data.subarray(start, start + dataView.getUint32(offset, true))
+  }
+
+  return {
+    getText: (uid, field) => {
+      const bytes = getBytes(uid, field)
+      return bytes && (readText(bytes) || undefined)
+    },
+    getDateTime: (uid, field) => {
+      const bytes = getBytes(uid, field)
+      return bytes && readDateTime(toDataView(bytes), 0)
+    },
   }
 }
 

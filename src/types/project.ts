@@ -33,6 +33,8 @@ export interface MsProjectTask {
   durationText?: string
   deadline?: LocalDateTime
   constraint: MsProjectConstraint
+  /** Only the saved ones that have a date. */
+  baselines: MsProjectBaseline[]
   percentComplete: number
   /** Total work of all resources. */
   workMinutes: number
@@ -44,6 +46,14 @@ export interface MsProjectTask {
 }
 
 export type MsProjectTaskType = 'task' | 'summary' | 'milestone'
+
+/** The dates of a task at the time when the user saved the baseline. */
+export interface MsProjectBaseline {
+  /** 0 is `Baseline`, and the others are from `Baseline 1` to `Baseline 10`. */
+  number: number
+  start?: LocalDateTime
+  finish?: LocalDateTime
+}
 
 export interface MsProjectConstraint {
   type: MsProjectConstraintType

@@ -2,7 +2,7 @@ import type { MsProjectResource } from '../../types/project.ts'
 import type { Table } from './table.ts'
 
 import { UNNAMED_RESOURCE_UID } from '../codes.ts'
-import { readTable, readTexts } from './table.ts'
+import { readSeparateValues, readTable } from './table.ts'
 
 const FIELD = {
   id: 0,
@@ -14,7 +14,7 @@ const FIELD = {
 const ENTRY_SIZE = 37
 
 export function readResources(table: Table): MsProjectResource[] {
-  const getText = readTexts(table)
+  const { getText } = readSeparateValues(table)
   return readTable(table, ENTRY_SIZE)
     .sort((a, b) => a.getInt32(FIELD.id) - b.getInt32(FIELD.id))
     .map((record) => {

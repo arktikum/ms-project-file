@@ -10,7 +10,7 @@ What the parser doesn't support yet. The effort is a rough estimate.
 | Custom fields                  | Teams often keep a status or department there                                   | Medium                                                           | Later       |
 | Working calendars and holidays | Needed to reschedule tasks around days off                                      | Large                                                            | Later       |
 | Material and cost resources    | Now they only differ from people and equipment by `isWork: false`               | Small: the field depends on the version of Microsoft Project     | Later       |
-| Baselines                      | Compare the original plan with the current one                                  | Medium: up to 11 for each task                                   | Not planned |
+| Work and cost of baselines     | Compare them with the current ones. The dates are supported                     | Small                                                            | Later       |
 | Costs                          | Budget tracking                                                                 | Medium: spread over tasks, resources and assignments             | Not planned |
 | Split tasks                    | Pauses inside of a task. Now it has only the start and finish of the whole task | Medium to large                                                  | Not planned |
 | Views and formatting           | Colors, filters and columns of Microsoft Project itself                         | Large                                                            | Not planned |

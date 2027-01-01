@@ -1,4 +1,10 @@
-import type { MsProjectAssignment, MsProjectDependency, MsProjectTask, MsProjectTaskType } from '../../types/project.ts'
+import type {
+  MsProjectAssignment,
+  MsProjectBaseline,
+  MsProjectDependency,
+  MsProjectTask,
+  MsProjectTaskType,
+} from '../../types/project.ts'
 import type { XmlElement } from './xmlElement.ts'
 
 import { CONSTRAINT_TYPES, DEPENDENCY_TYPES, PROJECT_SUMMARY_UID, toLag } from '../codes.ts'
@@ -35,6 +41,7 @@ export function readTasks(
         type: CONSTRAINT_TYPES[getNumber(element, 'ConstraintType') ?? 0] ?? 'ASAP',
         date: getText(element, 'ConstraintDate'),
       },
+      baselines: getBaselines(element),
       percentComplete: getNumber(element, 'PercentComplete') ?? 0,
       workMinutes: getMinutes(element, 'Work') ?? 0,
       priority: getNumber(element, 'Priority') ?? DEFAULT_PRIORITY,
@@ -74,6 +81,16 @@ function getSchedule(element: XmlElement): Pick<MsProjectTask, 'start' | 'finish
     finish: getText(element, `${prefix}Finish`),
     durationMinutes: getMinutes(element, `${prefix}Duration`),
   }
+}
+
+function getBaselines(element: XmlElement): MsProjectBaseline[] {
+  return (element.children.get('Baseline') ?? [])
+    .map((baseline) => ({
+      number: getNumber(baseline, 'Number') ?? 0,
+      start: getText(baseline, 'Start'),
+      finish: getText(baseline, 'Finish'),
+    }))
+    .filter(({ start, finish }) => start !== undefined || finish !== undefined)
 }
 
 function getType(element: XmlElement): MsProjectTaskType {
