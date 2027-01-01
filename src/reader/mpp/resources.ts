@@ -1,7 +1,7 @@
 import type { MsProjectResource } from '../../types/project.ts'
 import type { Table } from './table.ts'
 
-import { UNNAMED_RESOURCE_UID } from '../codes.ts'
+import { UNNAMED_RESOURCE_UID } from '../../codes.ts'
 import { readSeparateValues, readTable } from './table.ts'
 
 const FIELD = {

@@ -1,7 +1,7 @@
 import type { MsProjectAssignment, MsProjectResource } from '../../types/project.ts'
 import type { XmlElement } from './xmlElement.ts'
 
-import { UNNAMED_RESOURCE_UID } from '../codes.ts'
+import { UNNAMED_RESOURCE_UID } from '../../codes.ts'
 import { getFlag, getItems, getMinutes, getNumber, getText } from './values.ts'
 
 const WORK_TYPE = 1

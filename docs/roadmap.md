@@ -1,6 +1,6 @@
 # Roadmap
 
-What the parser doesn't support yet. The effort is a rough estimate.
+What the library doesn't support yet. The effort is a rough estimate.
 
 ## Project data
 
@@ -19,7 +19,6 @@ What the parser doesn't support yet. The effort is a rough estimate.
 
 | Feature                            | Why                                                                        | Effort                             | Priority    |
 | ---------------------------------- | -------------------------------------------------------------------------- | ---------------------------------- | ----------- |
-| Writing Microsoft Project XML      | Export to Microsoft Project                                                | Medium                             | Later       |
 | Error for password-protected files | Now they fail with an unclear error or a wrong result                      | Small, but needs a sample file     | Later       |
 | Tasks of linked subprojects        | Now a subproject is one summary task. Its tasks are in another file        | Medium                             | Not planned |
 | Microsoft Project 2007 and older   | The data is stored differently. These files can be exported to XML instead | Large                              | Not planned |

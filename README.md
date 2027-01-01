@@ -28,6 +28,20 @@ It reads tasks, dependencies, baselines, resources and assignments from `.mpp` f
 - Dates are local and have no time zone: `2027-01-11T08:00:00`.
 - Durations are in working minutes. Divide them by `minutesPerDay` to get days.
 
+## Writing XML
+
+`writeProjectXml` turns an `MsProject` into the text of an `.xml` file, which Microsoft Project can open:
+
+```ts
+import { writeProjectXml } from '@arktikum/ms-project-file'
+
+const xml = writeProjectXml(project)
+```
+
+- Tasks with `isManual: true` keep their dates. Microsoft Project schedules the other ones itself, and can move them.
+- The file has the standard calendar: 8 hours a day, from Monday to Friday.
+- Blank rows are left out.
+
 See the [roadmap](docs/roadmap.md) for what is not supported yet.
 
 ## Development

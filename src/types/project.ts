@@ -22,6 +22,8 @@ export interface MsProjectTask {
   type: MsProjectTaskType
   /** Inactive tasks stay in the plan, but don't affect it. */
   isActive: boolean
+  /** The user sets the dates. Otherwise, Microsoft Project calculates them from dependencies and constraints. */
+  isManual: boolean
   /** Manually scheduled tasks can have no dates and duration. */
   start?: LocalDateTime
   finish?: LocalDateTime

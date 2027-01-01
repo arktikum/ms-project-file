@@ -1,7 +1,7 @@
 import type { MsProjectAssignment, MsProjectBaseline, MsProjectTask, MsProjectTaskType } from '../../types/project.ts'
 import type { SeparateValues, Table, TableRecord } from './table.ts'
 
-import { CONSTRAINT_TYPES, PROJECT_SUMMARY_UID } from '../codes.ts'
+import { CONSTRAINT_TYPES, PROJECT_SUMMARY_UID } from '../../codes.ts'
 import { readSeparateValues, readTable } from './table.ts'
 import { WORK_UNITS_PER_MINUTE } from './values.ts'
 
@@ -63,6 +63,7 @@ export function readTasks(
     .map((record): MsProjectTask => {
       const uid = record.getInt32(FIELD.uid)
       const parentUid = record.getInt32(FIELD.parentUid)
+      const isManual = record.getFlag(versionFields.manual)
       return {
         uid,
         id: record.getInt32(FIELD.id),
@@ -70,7 +71,8 @@ export function readTasks(
         name: getText(uid, FIELD.name) ?? '',
         type: getType(record),
         isActive: record.getFlag(versionFields.active),
-        ...getSchedule(record, record.getFlag(versionFields.manual)),
+        isManual,
+        ...getSchedule(record, isManual),
         startText: getText(uid, FIELD.startText),
         finishText: getText(uid, FIELD.finishText),
         durationText: getText(uid, FIELD.durationText),

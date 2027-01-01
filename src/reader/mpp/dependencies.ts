@@ -1,7 +1,7 @@
 import type { MsProjectDependency } from '../../types/project.ts'
 import type { Table } from './table.ts'
 
-import { DEPENDENCY_TYPES, toLag } from '../codes.ts'
+import { DEPENDENCY_TYPES, toLag } from '../../codes.ts'
 import { readRecords } from './records.ts'
 import { toDataView } from './values.ts'
 

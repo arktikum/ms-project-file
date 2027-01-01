@@ -7,7 +7,7 @@ import type {
 } from '../../types/project.ts'
 import type { XmlElement } from './xmlElement.ts'
 
-import { CONSTRAINT_TYPES, DEPENDENCY_TYPES, PROJECT_SUMMARY_UID, toLag } from '../codes.ts'
+import { CONSTRAINT_TYPES, DEPENDENCY_TYPES, PROJECT_SUMMARY_UID, toLag } from '../../codes.ts'
 import { getFlag, getItems, getMinutes, getNumber, getText } from './values.ts'
 
 const DEFAULT_PRIORITY = 500
@@ -32,6 +32,7 @@ export function readTasks(
       name: getText(element, 'Name') ?? '',
       type: getType(element),
       isActive: getFlag(element, 'Active') ?? true,
+      isManual: getFlag(element, 'Manual') ?? false,
       ...getSchedule(element),
       startText: getText(element, 'StartText'),
       finishText: getText(element, 'FinishText'),
