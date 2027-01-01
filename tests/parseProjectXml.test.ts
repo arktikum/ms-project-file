@@ -16,6 +16,10 @@ describe('parseProject with XML', () => {
       'generated/task-textvalues/task-textvalues-project2019-mspdi.xml',
       'generated/task-textvalues/task-textvalues-project2019-mpp14.mpp',
     ],
+    ...[2010, 2013, 2016].map((version) => [
+      `generated/calendar-recurring-exceptions/calendar-recurring-exceptions-project${version}-mspdi.xml`,
+      `generated/calendar-recurring-exceptions/calendar-recurring-exceptions-project${version}-mpp14.mpp`,
+    ]),
     ...[2010, 2013, 2016, 2019].map((version) => [
       `generated/task-baselines/task-baselines-project${version}-mspdi.xml`,
       `generated/task-baselines/task-baselines-project${version}-mpp14.mpp`,

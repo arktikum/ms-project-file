@@ -8,6 +8,8 @@ export type {
   MsProject,
   MsProjectAssignment,
   MsProjectBaseline,
+  MsProjectCalendar,
+  MsProjectCalendarException,
   MsProjectConstraint,
   MsProjectConstraintType,
   MsProjectDependency,
@@ -16,4 +18,5 @@ export type {
   MsProjectResource,
   MsProjectTask,
   MsProjectTaskType,
+  MsProjectWorkingHours,
 } from './types/project.ts'

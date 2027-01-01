@@ -1,44 +1,76 @@
+import type { MsProjectCalendar, MsProjectCalendarException, MsProjectWorkingHours } from '../types/project.ts'
 import type { XmlNode } from './xmlText.ts'
 
 export const CALENDAR_UID = 1
 
-const DAYS_PER_WEEK = 7
-const SUNDAY = 1
-const SATURDAY = 7
+const EXCEPTION_DAY_TYPE = 0
+const ONE_TIME = 1
 
-const WORKING_TIMES: XmlNode = [
-  'WorkingTimes',
-  [
+export function createCalendar({ name, weekDays, exceptions }: MsProjectCalendar): XmlNode {
+  return [
+    'Calendar',
     [
-      'WorkingTime',
+      ['UID', CALENDAR_UID],
+      ['Name', name],
+      ['IsBaseCalendar', true],
+      ['BaseCalendarUID', -1],
       [
-        ['FromTime', '08:00:00'],
-        ['ToTime', '12:00:00'],
+        'WeekDays',
+        [
+          ...weekDays.map((hours, index): XmlNode => ['WeekDay', [['DayType', index + 1], ...createHours(hours)]]),
+          // Microsoft Project writes exceptions twice, for its older and newer versions.
+          ...exceptions.map((exception): XmlNode => {
+            const [isWorking, ...workingTimes] = createHours(exception.hours)
+            return ['WeekDay', [['DayType', EXCEPTION_DAY_TYPE], isWorking!, createPeriod(exception), ...workingTimes]]
+          }),
+        ],
       ],
+      ['Exceptions', exceptions.length > 0 ? exceptions.map(createException) : undefined],
     ],
+  ]
+}
+
+function createException(exception: MsProjectCalendarException): XmlNode {
+  return [
+    'Exception',
     [
-      'WorkingTime',
-      [
-        ['FromTime', '13:00:00'],
-        ['ToTime', '17:00:00'],
-      ],
+      ['EnteredByOccurrences', false],
+      createPeriod(exception),
+      ['Occurrences', getDayCount(exception)],
+      ['Type', ONE_TIME],
+      ...createHours(exception.hours),
     ],
-  ],
-]
+  ]
+}
 
-/** The calendar of a new project in Microsoft Project: 8 hours a day, from Monday to Friday. */
-export const STANDARD_CALENDAR: XmlNode = [
-  'Calendar',
-  [
-    ['UID', CALENDAR_UID],
-    ['Name', 'Standard'],
-    ['IsBaseCalendar', true],
-    ['BaseCalendarUID', -1],
-    ['WeekDays', Array.from({ length: DAYS_PER_WEEK }, (_, index) => createWeekDay(index + 1))],
-  ],
-]
+function createHours(hours: readonly MsProjectWorkingHours[]): XmlNode[] {
+  return [
+    ['DayWorking', hours.length > 0],
+    [
+      'WorkingTimes',
+      hours.length > 0
+        ? hours.map(({ from, to }) => [
+            'WorkingTime',
+            [
+              ['FromTime', `${from}:00`],
+              ['ToTime', `${to}:00`],
+            ],
+          ])
+        : undefined,
+    ],
+  ]
+}
 
-function createWeekDay(day: number): XmlNode {
-  const isWorking = day !== SUNDAY && day !== SATURDAY
-  return ['WeekDay', [['DayType', day], ['DayWorking', isWorking], ...(isWorking ? [WORKING_TIMES] : [])]]
+function createPeriod({ start, finish }: MsProjectCalendarException): XmlNode {
+  return [
+    'TimePeriod',
+    [
+      ['FromDate', `${start}T00:00:00`],
+      ['ToDate', `${finish}T23:59:00`],
+    ],
+  ]
+}
+
+function getDayCount({ start, finish }: MsProjectCalendarException): number {
+  return (Date.parse(finish) - Date.parse(start)) / (24 * 60 * 60 * 1000) + 1
 }

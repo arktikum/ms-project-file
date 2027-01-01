@@ -121,6 +121,35 @@ describe('parseProject', () => {
     )
   })
 
+  it('reads working hours and holidays', async () => {
+    const { calendar } = await parseSample('mpp14exceptions.mpp')
+
+    const day = [
+      { from: '08:00', to: '12:00' },
+      { from: '13:00', to: '17:00' },
+    ]
+    equal(calendar.name, 'Standard')
+    // Saturday is a working day, and Tuesday is a day off.
+    deepEqual(calendar.weekDays, [[], day, [], day, day, day, day])
+    deepEqual(calendar.exceptions.slice(0, 2), [
+      { start: '2008-03-05', finish: '2008-03-05', hours: [] },
+      { start: '2008-03-09', finish: '2008-03-09', hours: day },
+    ])
+  })
+
+  it.each(['daily', 'yearly', 'monthly', 'weekly'])(
+    'uses the %s exception, and not the more frequent ones on the same day',
+    async (type) => {
+      const { calendar } = await parseSample(`calendar-exception-precedence-${type}.mpp`)
+
+      // Only this one is a day off.
+      deepEqual(
+        calendar.exceptions.find(({ start }) => start === '2023-05-12'),
+        { start: '2023-05-12', finish: '2023-05-12', hours: [] }
+      )
+    }
+  )
+
   it('reads texts that are entered instead of dates and durations', async () => {
     const { tasks } = await parseSample('generated/task-textvalues/task-textvalues-project2019-mpp14.mpp')
 

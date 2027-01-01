@@ -2,6 +2,7 @@ import type { MsProject } from '../../types/project.ts'
 import type { Table } from './table.ts'
 
 import { readAssignments } from './assignments.ts'
+import { readCalendar } from './calendar.ts'
 import { isCompoundFile, readCompoundFile } from './compoundFile.ts'
 import { readDependencies } from './dependencies.ts'
 import { readFieldMap } from './fieldMap.ts'
@@ -52,6 +53,10 @@ export function parseMpp(bytes: Uint8Array): MsProject {
     title: title && readText(title),
     start: start && readDateTime(toDataView(start), 0),
     minutesPerDay: toDataView(getProperty(PROPERTY.minutesPerDay)).getUint32(0, true),
+    calendar: readCalendar(
+      { getStream: (name) => getStream(`TBkndCal/${name}`) },
+      readText(getProperty(PROPERTY.calendarName))
+    ),
     tasks: readTasks(getTable('TBkndTask', PROPERTY.taskFields), assignmentsByTask),
     dependencies: readDependencies(getTable('TBkndCons', PROPERTY.dependencyFields)),
     resources: readResources(getTable('TBkndRsc', PROPERTY.resourceFields)),

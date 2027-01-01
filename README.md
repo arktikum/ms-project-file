@@ -20,7 +20,7 @@ import { parseProject } from '@arktikum/ms-project-file'
 const { tasks, dependencies, resources } = parseProject(new Uint8Array(await file.arrayBuffer()))
 ```
 
-It reads tasks, dependencies, baselines, resources and assignments from `.mpp` files saved by Microsoft Project 2010 and later, and from
+It reads tasks, dependencies, baselines, resources, assignments and the working calendar from `.mpp` files saved by Microsoft Project 2010 and later, and from
 `.xml` files exported from Microsoft Project 2002 and later. The result is plain JSON, described in [`MsProject`](src/types/project.ts).
 
 `parseProject` detects the format. When you know it, you can call `parseMpp(bytes)` or `parseProjectXml(text)` instead.
@@ -39,7 +39,6 @@ const xml = writeProjectXml(project)
 ```
 
 - Tasks with `isManual: true` keep their dates. Microsoft Project schedules the other ones itself, and can move them.
-- The file has the standard calendar: 8 hours a day, from Monday to Friday.
 - Blank rows are left out.
 
 See the [roadmap](docs/roadmap.md) for what is not supported yet.

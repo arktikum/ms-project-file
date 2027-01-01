@@ -7,6 +7,8 @@ const DAY = 24 * 60 * 60 * 1000
 const TENTH_OF_MINUTE = 6 * 1000
 /** Dates are stored as a number of days since this one. */
 const FIRST_DAY = Date.UTC(1983, 11, 31)
+/** The same day as a number of days since 1970. */
+export const FIRST_DAY_NUMBER = FIRST_DAY / DAY
 const NO_DATE = 0xffff
 
 export function toDataView(bytes: Uint8Array): DataView {

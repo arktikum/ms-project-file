@@ -1,5 +1,6 @@
 import type { MsProject } from '../../types/project.ts'
 
+import { readCalendar } from './calendar.ts'
 import { readAssignments, readResources } from './resources.ts'
 import { readDependencies, readTasks } from './tasks.ts'
 import { getNumber, getText } from './values.ts'
@@ -18,6 +19,7 @@ export function parseProjectXml(source: string): MsProject {
     title: getText(project, 'Title'),
     start: getText(project, 'StartDate'),
     minutesPerDay: getNumber(project, 'MinutesPerDay') ?? DEFAULT_MINUTES_PER_DAY,
+    calendar: readCalendar(project),
     tasks: readTasks(project, readAssignments(project)),
     dependencies: readDependencies(project),
     resources: readResources(project),

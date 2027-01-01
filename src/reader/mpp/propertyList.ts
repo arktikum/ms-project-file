@@ -3,6 +3,7 @@ import { toDataView } from './values.ts'
 export const PROPERTY = {
   projectStart: 0x02400002,
   title: 0x02400008,
+  calendarName: 0x0240000e,
   minutesPerDay: 0x0240001d,
   taskFields: 0x00020014,
   resourceFields: 0x00020015,

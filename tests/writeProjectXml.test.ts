@@ -11,6 +11,7 @@ describe('writeProjectXml', () => {
     'mpp14task.mpp',
     'mpp14resource.mpp',
     'mpp14baselines.mpp',
+    'calendar-exception-precedence.mpp',
     'taskFlags-mpp14Project2013.mpp',
     'generated/assignment-text/assignment-text-project2019-mpp14.mpp',
     'generated/task-links/task-links-project2019-mpp14.mpp',

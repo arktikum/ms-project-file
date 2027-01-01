@@ -1,14 +1,13 @@
 import type { MsProject, MsProjectTask } from '../types/project.ts'
 import type { XmlNode } from './xmlText.ts'
 
-import { CALENDAR_UID, STANDARD_CALENDAR } from './calendar.ts'
+import { CALENDAR_UID, createCalendar } from './calendar.ts'
 import { createTasks } from './tasks.ts'
 import { toDuration } from './values.ts'
 import { toXmlText } from './xmlText.ts'
 
 /** Microsoft Project 2010 and later. Older versions don't have tasks that are scheduled manually. */
 const FORMAT_VERSION = 14
-const WORKING_DAYS_PER_WEEK = 5
 const WORK_TYPE = 1
 const MATERIAL_TYPE = 0
 
@@ -17,7 +16,7 @@ const MATERIAL_TYPE = 0
  * It may move tasks that aren't `isManual`, because it schedules them itself.
  */
 export function writeProjectXml(project: MsProject): string {
-  const { title, start, minutesPerDay, tasks, resources } = project
+  const { title, start, minutesPerDay, calendar, tasks, resources } = project
   const nodes: XmlNode[] = [
     ['SaveVersion', FORMAT_VERSION],
     ['Title', title],
@@ -25,8 +24,8 @@ export function writeProjectXml(project: MsProject): string {
     ['StartDate', start],
     ['CalendarUID', CALENDAR_UID],
     ['MinutesPerDay', minutesPerDay],
-    ['MinutesPerWeek', minutesPerDay * WORKING_DAYS_PER_WEEK],
-    ['Calendars', [STANDARD_CALENDAR]],
+    ['MinutesPerWeek', minutesPerDay * calendar.weekDays.filter((hours) => hours.length > 0).length],
+    ['Calendars', [createCalendar(calendar)]],
     ['Tasks', createTasks(project)],
     [
       'Resources',

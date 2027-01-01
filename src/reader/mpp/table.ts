@@ -26,21 +26,25 @@ export function readTable({ getStream, fields }: Table, entrySize: number): Tabl
 }
 
 export interface SeparateValues {
+  findUid: (field: number, text: string) => number | undefined
+  getBytes: (uid: number, field: number) => Uint8Array | undefined
   getText: (uid: number, field: number) => string | undefined
   getDateTime: (uid: number, field: number) => LocalDateTime | undefined
 }
 
 /** Texts and dates of baselines are stored separately from records. They are found by the uid of the record. */
-export function readSeparateValues({ getStream }: Table): SeparateValues {
+export function readSeparateValues({ getStream }: Pick<Table, 'getStream'>): SeparateValues {
   const metaView = toDataView(getStream('VarMeta'))
   const data = getStream('Var2Data')
   const dataView = toDataView(data)
 
   const offsets = new Map<string, number>()
+  const uids = new Set<number>()
   for (let entry = 24; entry < metaView.byteLength; entry += 12) {
     const uid = metaView.getUint32(entry, true)
     const field = metaView.getUint16(entry + 8, true)
     offsets.set(`${uid}/${field}`, metaView.getUint32(entry + 4, true))
+    uids.add(uid)
   }
 
   const getBytes = (uid: number, field: number): Uint8Array | undefined => {
@@ -52,11 +56,15 @@ export function readSeparateValues({ getStream }: Table): SeparateValues {
     return data.subarray(start, start + dataView.getUint32(offset, true))
   }
 
+  const getText = (uid: number, field: number): string | undefined => {
+    const bytes = getBytes(uid, field)
+    return bytes && (readText(bytes) || undefined)
+  }
+
   return {
-    getText: (uid, field) => {
-      const bytes = getBytes(uid, field)
-      return bytes && (readText(bytes) || undefined)
-    },
+    findUid: (field, text) => [...uids].find((uid) => getText(uid, field) === text),
+    getBytes,
+    getText,
     getDateTime: (uid, field) => {
       const bytes = getBytes(uid, field)
       return bytes && readDateTime(toDataView(bytes), 0)

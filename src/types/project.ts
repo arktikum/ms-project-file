@@ -6,10 +6,35 @@ export interface MsProject {
   start?: LocalDateTime
   /** Length of a working day. Turns durations and lags into days. */
   minutesPerDay: number
+  calendar: MsProjectCalendar
   /** In the same order as in Microsoft Project. */
   tasks: MsProjectTask[]
   dependencies: MsProjectDependency[]
   resources: MsProjectResource[]
+}
+
+/** Working hours and days off of the project. Times of tasks follow from them. */
+export interface MsProjectCalendar {
+  name: string
+  /** From Sunday to Saturday. A day off has no hours. */
+  weekDays: MsProjectWorkingHours[][]
+  /** Holidays and other days with different hours. A repeating one is listed for each of its dates. */
+  exceptions: MsProjectCalendarException[]
+}
+
+/** Local times, like from `13:00` to `17:00`. Midnight is always `00:00`, also at the end of a day. */
+export interface MsProjectWorkingHours {
+  from: string
+  to: string
+}
+
+export interface MsProjectCalendarException {
+  /** Local date, like `2027-12-25`. */
+  start: string
+  /** The last day. */
+  finish: string
+  /** A day off has no hours. */
+  hours: MsProjectWorkingHours[]
 }
 
 export interface MsProjectTask {
